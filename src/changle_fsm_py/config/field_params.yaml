@@ -1,0 +1,62 @@
+# ROBOCON 2026 《长乐未秧》 V1.0 赛场与状态机参数配置
+# 坐标系约定 (map): 原点位于红队放置区外角，X沿7000mm长边指向启动区，Y沿4000mm短边指向蓝队半场。
+# 蓝队坐标由系统根据 Y_blue = 4.00 - Y_red, yaw_blue = -yaw_red 自动镜像生成。
+# 注意：依据规则 8.2，正式比赛前请结合赛场实物标定微调航点。
+
+changle_fsm_node:
+  ros__parameters:
+    # === 比赛模式与队伍设置 ===
+    team_color: "red"                 # "red" 或 "blue"
+    retry_mode: false                 # 裁判批准重试重启时设为 true (规则 4.4)
+    completed_vines: [0]              # 重试前已完整回收的藤蔓编号列表（0 为空占位），例如 [1, 2]
+    elapsed_before_retry_sec: 0.0     # 重试前比赛已消耗时间（重试期间计时不停，规则 4.4.1）
+    max_carry_capacity: 1             # 单趟最大携带卷取藤蔓数 (1~5，规则 4.3.6)
+
+    # === 比赛时间与残局策略 (规则 4.3.1 / 4.3.7) ===
+    match_duration_sec: 300.0         # 总时长 5 分钟
+    endgame_return_reserve_sec: 28.0  # 预留自主返回启动区安全时间（含越障+接触停机）
+    min_harvest_cycle_sec: 35.0       # 开启新一根藤蔓采收所需的最小剩余时间
+    min_deposit_trip_sec: 20.0        # 运送已卷取藤蔓至放置区所需最小时间
+
+    # === 力控、机械与重试阈值 (规则 2.6.2 / 4.3.3 / 4.3.4) ===
+    max_pull_force_n: 122.0           # 魔术贴分离拉力70~110N，超过122N防扯断中止 (规则 4.6.1(4))
+    min_detach_force_n: 65.0          # 魔术贴有效脱离力判定下限
+    vine_length_m: 1.20               # 藤蔓长度 1200mm
+    max_winding_torque_nm: 6.5        # 卷取堵转保护力矩
+    max_detect_retries: 3             # 单根藤蔓视觉识别最大重试次数
+    max_clamp_retries: 2              # 夹取未中最大重试次数
+    max_ground_recovery_retries: 2    # 掉落藤蔓地面拾取最大尝试次数 (规则 4.3.3)
+
+    # === 速度与避障约束 (规则 2.3 / 4.3.9) ===
+    normal_speed_mps: 1.20            # 公共运行区常规巡航速度
+    obstacle_speed_mps: 0.35          # 跨越 3x12mm 障碍区低速稳姿速度
+    precision_speed_mps: 0.25         # 种植区横杆与放置区精定位速度
+    opponent_yield_distance_m: 0.85   # 公共区遇到对方机器人主动避让距离
+
+    # === 红队基准航点 [x(m), y(m), yaw(rad)]（蓝队自动镜像） ===
+    red_waypoints:
+      start_zone_center: [6.60, 0.40, 3.14159]
+      leave_start_exit: [5.95, 0.55, 3.14159]
+      obstacle_entry_from_start: [5.90, 0.55, 3.14159]
+      obstacle_exit_to_plant: [5.15, 0.55, 3.14159]
+      obstacle_entry_from_plant: [5.15, 0.55, 0.0]
+      obstacle_exit_to_start: [5.95, 0.55, 0.0]
+      deposit_approach: [1.35, 0.55, 3.14159]
+      deposit_box_pose: [1.02, 0.42, 3.14159]     # 放置区箱体(500x385x300mm，300mm垫台)对准位
+      return_start_touch: [6.45, 0.45, 0.0]       # 接触本队启动区即计返回得分 (规则 4.3.7)
+
+    # 红队 5 根藤蔓槽位作业停靠点（沿 3650mm 横杆，相邻间距 700mm，靠近启动区编号为 1）
+    red_vine_slots:
+      vine_1: [4.85, 0.88, 1.5708]
+      vine_2: [4.15, 0.88, 1.5708]
+      vine_3: [3.45, 0.88, 1.5708]
+      vine_4: [2.75, 0.88, 1.5708]
+      vine_5: [2.05, 0.88, 1.5708]
+
+    # === 动作与服务超时配置 (秒) ===
+    action_wait_timeout_sec: 10
+    nav_response_timeout_sec: 45
+    manip_response_timeout_sec: 25
+    service_wait_timeout_sec: 5
+    service_response_timeout_sec: 5
+    start_signal_timeout_sec: -1      # -1 表示持续等待裁判发令
