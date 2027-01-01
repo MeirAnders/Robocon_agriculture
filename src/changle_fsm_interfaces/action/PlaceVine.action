@@ -1,0 +1,15 @@
+# Gently place coiled vine(s) into the 500x385x300mm box on the 300mm platform
+# Rule 4.3.5 & 4.6.1(2): Whole vine inside boundary, completely detached from robot, NO THROWING.
+
+uint8[] vine_ids                 # All currently carried vines to deposit
+geometry_msgs/PoseStamped box_center_pose
+float32 platform_height_m        # 0.30m +/- 0.01m (Rule 2.5.1)
+bool gentle_release_only         # Strictly enforce non-throwing placement
+---
+bool success
+uint8 deposited_count
+bool fully_detached_from_robot   # Confirmed no vine hanging on gripper/winder (Rule 4.5.1)
+string message
+---
+string stage                     # "EXTEND_OVER_BOX", "LOWER_GENTLY", "RELEASE", "VERIFY_CLEAR", "RETRACT"
+float32 progress_ratio

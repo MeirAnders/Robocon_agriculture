@@ -1,0 +1,23 @@
+# Clamp vine main stem and peel bottom Velcro (70N-110N) without tearing main PVC stem
+# Rule 4.3.3: Clamping ONLY (no hooking, cutting, or suction); dropped vine may be picked up.
+
+uint8 vine_id
+bool is_ground_recovery          # True when picking up a vine dropped during detachment
+geometry_msgs/PoseStamped grasp_pose
+float32 max_pull_force_n         # Force cap to prevent tearing 5mm PVC stem (e.g., 125N)
+float32 min_detach_force_n       # Expected Velcro breakaway threshold (~65N)
+---
+uint8 RESULT_DETACHED = 0        # Cleanly detached from Velcro & crossbar, held by gripper (+5 pts)
+uint8 RESULT_DROPPED = 1         # Vine slipped/fell on ground -> triggers ground recovery
+uint8 RESULT_GRASP_MISSED = 2    # Gripper closed empty -> retry vision & grasp
+uint8 RESULT_OVERFORCE_ABORT = 3 # Aborted to avoid tearing PVC stem (Rule 4.6.1(4))
+uint8 RESULT_HARDWARE_FAULT = 4
+
+uint8 result_code
+float32 peak_pull_force_n
+bool holding_vine
+string message
+---
+string stage                     # "APPROACH", "CLAMP", "PEEL_VELCRO", "LIFT_OFF_BAR"
+float32 current_force_n
+bool gripper_closed

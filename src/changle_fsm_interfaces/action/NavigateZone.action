@@ -1,0 +1,21 @@
+# Zone-aware autonomous navigation with obstacle crossing & collision avoidance
+uint8 PROFILE_NORMAL = 0         # Standard public-zone cruising
+uint8 PROFILE_LEAVE_START = 1    # Clean exit from 800x800mm start zone (+5 pts)
+uint8 PROFILE_CROSS_OBSTACLE = 2 # Slow, stabilized crossing over 3x 12mm bump strips (Rule 2.3)
+uint8 PROFILE_PRECISION = 3      # Fine positioning at planting bar or 300mm deposit box
+uint8 PROFILE_RETURN_START = 4   # Final return to touch start zone and halt (+5 pts)
+
+string zone_name                 # "START", "OBSTACLE", "PLANTING", "DEPOSIT"
+uint8 motion_profile
+geometry_msgs/PoseStamped target_pose
+bool enforce_team_fence          # Strictly forbid crossing divider or entering opponent zone
+float32 max_speed_mps            # Speed cap for collision avoidance (Rule 4.3.9)
+---
+bool success
+bool zone_confirmed              # True when pose / contact condition verified
+uint8 error_code                 # 0=OK, 1=BLOCKED_OPPONENT, 2=FENCE_RISK, 3=SLIP_OBSTACLE, 4=TIMEOUT
+string message
+---
+float32 distance_remaining_m
+float32 current_speed_mps
+bool yielding_to_opponent
