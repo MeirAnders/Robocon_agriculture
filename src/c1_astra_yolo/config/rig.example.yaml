@@ -1,9 +1,0 @@
-# Set poses in metres then degrees relative to the laser. No default calibration.
-# [forward, left, up, roll, pitch_down, yaw_left]. Use optical centre positions.
-# Frame names must match sensor headers. Run rig_setup for an interactive file.
-measured: false
-laser_frame: laser
-rgb_frame: astra_rgb_optical_frame
-depth_frame: camera_depth_optical_frame
-rgb_pose: [null, null, null, null, null, null]
-depth_pose: [null, null, null, null, null, null]
